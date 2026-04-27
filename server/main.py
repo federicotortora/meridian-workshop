@@ -6,6 +6,16 @@ from mock_data import inventory_items, orders, demand_forecasts, backlog_items, 
 
 app = FastAPI(title="Factory Inventory Management System")
 
+# In-memory task store (resets on server restart)
+_tasks = []
+_task_id_counter = 1
+
+
+class Task(BaseModel):
+    title: str
+    priority: str = "medium"
+    due_date: Optional[str] = None
+
 # Quarter mapping for date filtering
 QUARTER_MAP = {
     'Q1-2025': ['2025-01', '2025-02', '2025-03'],
@@ -227,13 +237,89 @@ def get_recent_transactions():
     """Get recent transactions"""
     return recent_transactions
 
+@app.get("/api/tasks")
+def get_tasks():
+    return _tasks
+
+
+@app.post("/api/tasks")
+def create_task(task: Task):
+    global _task_id_counter
+    new_task = {"id": str(_task_id_counter), "completed": False, **task.model_dump()}
+    _task_id_counter += 1
+    _tasks.append(new_task)
+    return new_task
+
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    global _tasks
+    _tasks = [t for t in _tasks if t["id"] != task_id]
+    return {"ok": True}
+
+
+@app.patch("/api/tasks/{task_id}")
+def toggle_task(task_id: str):
+    for task in _tasks:
+        if task["id"] == task_id:
+            task["completed"] = not task["completed"]
+            return task
+    raise HTTPException(status_code=404, detail="Task not found")
+
+
+@app.get("/api/restocking")
+def get_restocking(warehouse: Optional[str] = None, category: Optional[str] = None):
+    """Get items below reorder point with urgency and estimated restock cost."""
+    filtered = apply_filters(inventory_items, warehouse=warehouse, category=category)
+    demand_by_sku = {d['item_sku']: d for d in demand_forecasts}
+
+    urgency_order = {'critical': 0, 'high': 1, 'medium': 2, 'low': 3}
+    result = []
+
+    for item in filtered:
+        qty = item.get('quantity_on_hand', 0)
+        reorder = item.get('reorder_point', 0)
+        if qty >= reorder:
+            continue
+
+        shortage = reorder - qty
+        unit_cost = item.get('unit_cost', 0)
+        estimated_cost = round(shortage * unit_cost, 2)
+        shortage_pct = shortage / reorder if reorder > 0 else 1.0
+
+        demand = demand_by_sku.get(item.get('sku', ''), {})
+        trend = demand.get('trend', None)
+        forecasted_demand = demand.get('forecasted_demand', None)
+
+        if qty == 0 or (shortage_pct > 0.5 and trend == 'increasing'):
+            urgency = 'critical'
+        elif shortage_pct > 0.5 or trend == 'increasing':
+            urgency = 'high'
+        elif shortage_pct > 0.25:
+            urgency = 'medium'
+        else:
+            urgency = 'low'
+
+        result.append({
+            **item,
+            'shortage': shortage,
+            'estimated_cost': estimated_cost,
+            'forecasted_demand': forecasted_demand,
+            'trend': trend,
+            'urgency': urgency
+        })
+
+    result.sort(key=lambda x: (urgency_order[x['urgency']], -x['estimated_cost']))
+    return result
+
+
 @app.get("/api/reports/quarterly")
-def get_quarterly_reports():
+def get_quarterly_reports(warehouse: Optional[str] = None, category: Optional[str] = None):
     """Get quarterly performance reports"""
-    # Calculate quarterly statistics from orders
+    filtered_orders = apply_filters(orders, warehouse=warehouse, category=category)
     quarters = {}
 
-    for order in orders:
+    for order in filtered_orders:
         order_date = order.get('order_date', '')
         # Determine quarter
         if '2025-01' in order_date or '2025-02' in order_date or '2025-03' in order_date:
@@ -274,11 +360,12 @@ def get_quarterly_reports():
     return result
 
 @app.get("/api/reports/monthly-trends")
-def get_monthly_trends():
+def get_monthly_trends(warehouse: Optional[str] = None, category: Optional[str] = None):
     """Get month-over-month trends"""
+    filtered_orders = apply_filters(orders, warehouse=warehouse, category=category)
     months = {}
 
-    for order in orders:
+    for order in filtered_orders:
         order_date = order.get('order_date', '')
         if not order_date:
             continue

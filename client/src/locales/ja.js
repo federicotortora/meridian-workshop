@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充推奨',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -55,7 +56,9 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
-      days: '日'
+      days: '日',
+      createPO: '発注書作成',
+      viewPO: '発注書確認'
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -309,6 +312,89 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充推奨',
+    description: '予算内で緊急度順に並べた、再注文ポイントを下回るアイテム',
+    budgetCeiling: '予算上限',
+    budgetPlaceholder: '予算を入力...',
+    noBudget: '予算未設定 — 全アイテムを表示',
+    itemsNeedingRestock: '補充が必要なアイテム',
+    itemsWithinBudget: '予算内アイテム',
+    totalEstimatedCost: '推定合計コスト',
+    budgetRemaining: '残余予算',
+    emptyState: '選択したフィルターで再注文ポイントを下回るアイテムはありません。',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      category: 'カテゴリ',
+      warehouse: '倉庫',
+      onHand: '在庫数',
+      reorderPoint: '再注文ポイント',
+      shortage: '不足数',
+      forecastedDemand: '予測需要',
+      estimatedCost: '推定コスト',
+      urgency: '緊急度'
+    },
+    urgency: {
+      critical: '緊急',
+      high: '高',
+      medium: '中',
+      low: '低'
+    }
+  },
+
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期パフォーマンス指標と月次トレンドを表示',
+    quarterly: '四半期パフォーマンス',
+    monthlyTrend: '月次収益トレンド',
+    momAnalysis: '前月比分析',
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総収益',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '履行率',
+      month: '月',
+      orders: '注文数',
+      revenue: '収益',
+      change: '変化',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenueYTD: '総収益（年初来）',
+      avgMonthlyRevenue: '平均月次収益',
+      totalOrdersYTD: '総注文数（年初来）',
+      bestQuarter: '最高パフォーマンス四半期'
+    }
+  },
+
+  // Backlog
+  backlog: {
+    title: 'バックログ管理',
+    description: '在庫不足の追跡と解決',
+    highPriority: '高優先度',
+    mediumPriority: '中優先度',
+    lowPriority: '低優先度',
+    totalItems: '総バックログ品目数',
+    tableTitle: 'バックログ品目',
+    noItems: 'バックログなし - すべての注文を履行できます！',
+    table: {
+      orderId: '注文ID',
+      sku: 'SKU',
+      itemName: '品目名',
+      quantityNeeded: '必要数量',
+      quantityAvailable: '在庫数量',
+      shortage: '不足',
+      daysDelayed: '遅延日数',
+      priority: '優先度'
+    },
+    unitsShort: '単位不足',
+    days: '日'
   },
 
   // Common

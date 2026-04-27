@@ -191,4 +191,34 @@ export default {
   width: 18px;
   height: 18px;
 }
+
+body.dark .filters-bar {
+  background: #1e293b;
+  border-bottom-color: #334155;
+}
+
+body.dark .filter-group label {
+  color: #94a3b8;
+}
+
+body.dark .filter-select {
+  background: #0f172a;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+body.dark .filter-select:hover {
+  border-color: #64748b;
+}
+
+body.dark .reset-filters-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #64748b;
+}
+
+body.dark .reset-filters-btn:hover:not(:disabled) {
+  background: #1e293b;
+  border-color: #475569;
+}
 </style>

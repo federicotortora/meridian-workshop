@@ -1268,4 +1268,33 @@ export default {
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(100, 116, 139, 0.3);
 }
+
+body.dark .kpi-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark .kpi-label {
+  color: #94a3b8;
+}
+
+body.dark .kpi-value {
+  color: #f1f5f9;
+}
+
+body.dark .kpi-goal {
+  color: #64748b;
+}
+
+body.dark .kpi-progress-bar {
+  background: #334155;
+}
+
+body.dark .h-bar-container {
+  background: #0f172a;
+}
+
+body.dark .section-title {
+  color: #cbd5e1;
+}
 </style>

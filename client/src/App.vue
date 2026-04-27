@@ -26,6 +26,10 @@
             Reports
           </router-link>
         </nav>
+        <button class="dark-toggle" @click="toggleDarkMode" :title="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+          <span v-if="darkMode">☀️</span>
+          <span v-else>🌙</span>
+        </button>
         <LanguageSwitcher />
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
@@ -80,6 +84,18 @@ export default {
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
+
+    const darkMode = ref(localStorage.getItem('darkMode') === 'true')
+
+    const applyDarkMode = (value) => {
+      document.body.classList.toggle('dark', value)
+      localStorage.setItem('darkMode', value)
+    }
+
+    const toggleDarkMode = () => {
+      darkMode.value = !darkMode.value
+      applyDarkMode(darkMode.value)
+    }
 
     // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
@@ -146,10 +162,15 @@ export default {
       }
     }
 
-    onMounted(loadTasks)
+    onMounted(() => {
+      loadTasks()
+      applyDarkMode(darkMode.value)
+    })
 
     return {
       t,
+      darkMode,
+      toggleDarkMode,
       showProfileDetails,
       showTasks,
       tasks,
@@ -482,5 +503,127 @@ tbody tr:hover {
   border-radius: 8px;
   margin: 1rem 0;
   font-size: 0.938rem;
+}
+
+.dark-toggle {
+  background: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  margin-right: 0.75rem;
+  transition: background 0.2s;
+}
+
+.dark-toggle:hover {
+  background: #f1f5f9;
+}
+
+/* ── Dark mode overrides ── */
+body.dark {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+body.dark .top-nav {
+  background: #0f172a;
+  border-bottom-color: #1e293b;
+}
+
+body.dark .logo h1 {
+  color: #f1f5f9;
+}
+
+body.dark .subtitle {
+  color: #64748b;
+  border-left-color: #334155;
+}
+
+body.dark .nav-tabs a {
+  color: #94a3b8;
+}
+
+body.dark .nav-tabs a:hover {
+  color: #f1f5f9;
+  background: #1e293b;
+}
+
+body.dark .nav-tabs a.active {
+  color: #818cf8;
+  background: #1e1b4b;
+}
+
+body.dark .nav-tabs a.active::after {
+  background: #818cf8;
+}
+
+body.dark .dark-toggle {
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.dark .dark-toggle:hover {
+  background: #1e293b;
+}
+
+body.dark .page-header h2 {
+  color: #f1f5f9;
+}
+
+body.dark .page-header p {
+  color: #94a3b8;
+}
+
+body.dark .stat-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark .stat-label {
+  color: #94a3b8;
+}
+
+body.dark .stat-value {
+  color: #f1f5f9;
+}
+
+body.dark .card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark .card-header {
+  border-bottom-color: #334155;
+}
+
+body.dark .card-title {
+  color: #f1f5f9;
+}
+
+body.dark thead {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+body.dark th {
+  color: #94a3b8;
+}
+
+body.dark td {
+  color: #cbd5e1;
+  border-top-color: #1e293b;
+}
+
+body.dark tbody tr:hover {
+  background: #1e293b;
+}
+
+body.dark .loading {
+  color: #94a3b8;
 }
 </style>
